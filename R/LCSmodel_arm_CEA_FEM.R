@@ -25,8 +25,6 @@ LCSmodel_scrn <- function(s, o, d, k, cessprob, coverage, birthcohort, scrstage,
   source(paste0(R_DIR, "/global_lungrads.R"))
   source(paste0(R_DIR, "/TSCE_formulas_updated.R"))
 
-  cat("HERE\n")
-
   age=45
 
   if (sex == "FEM") {
@@ -37,7 +35,8 @@ LCSmodel_scrn <- function(s, o, d, k, cessprob, coverage, birthcohort, scrstage,
  
   seed1<-birthcohort*1e6+1234567
   seed1<-seed1+as.numeric(k)
-#   set.seed(seed1)
+  # TODO: set?
+  #   set.seed(seed1)
 
   out2 = matrix(0,ncol = 90, nrow = 1, byrow = TRUE)
   fuy2 = matrix(0,ncol = 9*(scredage-scrstage+1), nrow = 1, byrow = TRUE)
@@ -83,13 +82,16 @@ LCSmodel_scrn <- function(s, o, d, k, cessprob, coverage, birthcohort, scrstage,
   id = c()
   #LC probability at the end of life
   prob = c()
+  # TODO: understand goal and vectorize? input2 is ~10K rows
   for (i in 1:nrow(input2)){
     if(input2[i,2]==0){
       id = c(id,i)
       prob = c(prob, input2[i,9])
     }
   }
+
   ovd = sample(id,round(over[o]*length(input2[input2[,2],1])),prob=prob)
+  # TODO: log length of ovc
   if(length(ovd)>0){
     #reassigning variables
     for (i in 1:length(ovd)){
@@ -112,6 +114,9 @@ LCSmodel_scrn <- function(s, o, d, k, cessprob, coverage, birthcohort, scrstage,
   #out2: sex, LCAge, dthAge_LC, dthAge_OC_NS, dthAge, LCType, LCStage, 0, burden, eligible, overdiagnosis, detected, survTime, diagdth, quitte, count_cess
   #fuy2: length of array=(ending age of screening-starting age of screening) * 9; first entry: true positive indicator (NA did not screen; 0 screen but negative; 1 screen but false positive; 2 screen and true positive); entries 2-9: CXR, Chest CT, FDG PET or FDG PET/CT, Percutaneous cytology or biopsy, Bronchoscopy, Mediastinoscopy/tomy, thoracoscopy, thoracoscopy (NA did not get that follow-up test, 1 get the f/u test)
 
+  # TODO: vectorize
+  # define out2, fuy2 (see above) with full size
+  # assign the rows for those using i
   for (i in 1:nrow(input2)){
     #USPSTF
 #    print(i)
@@ -129,15 +134,22 @@ LCSmodel_scrn <- function(s, o, d, k, cessprob, coverage, birthcohort, scrstage,
   write.csv(fuy2, paste0(results_d, "/", fsex,birthcohort,"-fuy_Scr",coverage,"_Cess",cessprob,"_",k,".csv"),row.names = F)
 }
 
+create_mod_init <- function(birth, init_f, out_f)  {
+  auxrt<-read.csv(paste0(R_DIR, "/", init_f),header=T)
+  init_mod<-as.numeric(auxrt$Coeff[auxrt$BY==birth])
+  write.csv(init_mod, file=out_f, row.names=F)
+}
 
 run <- function(birth, state, input_prefix, results_d, sex, uptake_file) {
   instance_d <- paste0(Sys.getenv("TURBINE_OUTPUT"), "/instances/", birth)
-  auxrt<-read.csv(paste0(R_DIR, "/USFEM-biradj-init-mod.csv"),header=T)
-  init_mod<-as.numeric(auxrt$Coeff[auxrt$BY==birth])
-  mod_init_fem_f <- paste0(instance_d, "/mod_init_fem.csv")
 
-  Sys.setenv(MOD_INIT_F = mod_init_fem_f)
-  write.csv(init_mod, file=mod_init_fem_f, row.names=F)
+  mod_init_ff <- paste0(instance_d, "/mod_init_f.csv")
+  create_mod_init(birth, "USFEM-biradj-init-mod.csv", mod_init_ff)
+  Sys.setenv(MOD_INIT_FF= mod_init_ff)
+
+  mod_init_mf <- paste0(instance_d, "/mod_init_m.csv")
+  create_mod_init(birth, "USM-biradj-init-mod.csv", mod_init_mf)
+  Sys.setenv(MOD_INIT_MF = mod_init_mf)
 
   ## Cessation probability (0%, 15%)
   for (cess in c(0,15)){
