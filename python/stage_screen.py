@@ -29,7 +29,11 @@ def run(params_f):
 
     with open(params["upf_file"], "w") as fout:
         fout.writelines(sweep_params)
-    
+
+
+def postprocess(turbine_output: str):
+    pass
+
 
 if __name__ == "__main__":
     params_f = sys.argv[1]

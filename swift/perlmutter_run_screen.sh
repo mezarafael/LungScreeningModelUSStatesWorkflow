@@ -70,7 +70,7 @@ uptake_file: $UPTAKE_FILE
 EOF
 
 # export PAN_MODEL_CORES=$CFG_PAN_MODEL_CORES
-CMD_LINE_ARGS="-upf=$UPF_FILE -r_file=$CFG_R_FILE"
+CMD_LINE_ARGS="-upf=$UPF_FILE -r_file=$CFG_R_FILE -postprocess_module=stage_screen"
 
 # set machine to your schedule type (e.g. pbs, slurm, cobalt etc.),
 # or empty for an immediate non-queued unscheduled run
@@ -97,6 +97,8 @@ export TURBINE_SBATCH_ARGS="-C cpu"
 # export MAIL_ENABLED=1
 # export MAIL_ADDRESS="ncollier@anl.gov"
 
+export NUM_THREADS=$(( 128 / PPN ))
+echo "NUM THREADS: $NUM_THREADS"
 
 export TURBINE_PRELAUNCH="python3 $EMEWS_PROJECT_ROOT/python/stage_screen.py $SWEEP_CFG_FILE"
 
@@ -114,6 +116,7 @@ swift-t -n $PROCS $MACHINE -p \
     -e PYTHONPATH \
     -e ADLB_SERVERS \
     -e TURBINE_MPI_THREAD=1 \
+    -e NUM_THREADS \
     $EMEWS_PROJECT_ROOT/swift/pool.swift $CMD_LINE_ARGS
 
 chmod g+rw $TURBINE_OUTPUT/*.tic

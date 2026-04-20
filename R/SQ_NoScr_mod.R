@@ -39,21 +39,34 @@ LCSmodel_noscrn <- function(d, k, birth, state, input_prefix, results_d, sex) {
                              k,".csv"), row.names = F)
 }
 
+create_mod_init <- function(birth, init_f, out_f)  {
+  auxrt<-read.csv(paste0(R_DIR, "/", init_f),header=T)
+  init_mod<-as.numeric(auxrt$Coeff[auxrt$BY==birth])
+  write.csv(init_mod, file=out_f, row.names=F)
+}
+
 run <- function(year, state, input_prefix, results_d, sex) {
   instance_d <- paste0(Sys.getenv("TURBINE_OUTPUT"), "/instances/", year)
-  auxrt<-read.csv(paste0(R_DIR, "/USFEM-biradj-init-mod.csv"),header=T)
-  init_mod<-as.numeric(auxrt$Coeff[auxrt$BY==year])
-  mod_init_fem_f <- paste0(instance_d, "/mod_init_fem.csv")
-  Sys.setenv(MOD_INIT_F = mod_init_fem_f)
-  write.csv(init_mod, file=mod_init_fem_f, row.names=F)
+
+  if (sex == "FEM") {
+    mod_init_ff <- paste0(instance_d, "/mod_init_f.csv")
+    create_mod_init(year, "USFEM-biradj-init-mod.csv", mod_init_ff)
+    Sys.setenv(MOD_INIT_FF= mod_init_ff)
+  } else {
+    mod_init_mf <- paste0(instance_d, "/mod_init_m.csv")
+    create_mod_init(year, "USM-biradj-init-mod.csv", mod_init_mf)
+    Sys.setenv(MOD_INIT_MF = mod_init_mf)
+  }
+
+  # cl <- makeCluster(ncores,type="FORK")
+  # clusterMap(cl, LCSmodel_noscrn,k=c(paste0("0",0:9),paste0(10:99)),MoreArgs = list(d=1, birth=year, state=state, input_prefix=input_prefix,
+  #             results_d=results_d, sex=sex))
   
-  cl <- makeCluster(ncores,type="FORK")
-  clusterMap(cl, LCSmodel_noscrn,k=c(paste0("0",0:9),paste0(10:99)),MoreArgs = list(d=1, birth=year, state=state, input_prefix=input_prefix,
-              results_d=results_d, sex=sex))
-  
-  stopCluster(cl)
+  # stopCluster(cl)
+  LCSmodel_noscrn(d=1, k="00", birth=year, state=state, input_prefix=input_prefix, results_d=results_d, sex=sex)
 }
 
 args <- commandArgs(trailingOnly=T)
 kwargs <- jsonlite::fromJSON(args[1])
+# print(kwargs)
 r <- run(kwargs$year, kwargs$state, kwargs$input_file_prefix, kwargs$results, kwargs$sex)

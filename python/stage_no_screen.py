@@ -5,22 +5,25 @@ import os
 import json
 
 
-
 def split_file(input_file, output_d, file_prefix: str, turbine_output: str):
-     
+
     out_p = os.path.join(output_d, file_prefix)
     cmd = ["split", "-d", "-a2", "-l10000", "--additional-suffix=.txt", input_file, out_p]
     try:
-        
+
         proc = subprocess.run(cmd, cwd=turbine_output, capture_output=True, text=True)
         proc.check_returncode()
-     
+
     except subprocess.CalledProcessError as e:
         print(e.stdout)
         print(e.stderr)
     except OSError as e:
         print(f"OSError: {e}", flush=True)
 
+
+def postprocess(turbine_output: str):
+    pass
+    
 
 def run(params_f):
     turbine_output = os.environ["TURBINE_OUTPUT"]

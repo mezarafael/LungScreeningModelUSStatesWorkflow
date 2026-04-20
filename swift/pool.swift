@@ -15,6 +15,14 @@ string turbine_output = getenv("TURBINE_OUTPUT");
 
 string upf_file = argv("upf"); 
 string r_file = argv("r_file");
+string postprocess_module = argv("postprocess_module");
+
+string postprocess_code = """
+from %s import postprocess
+
+turbine_output = "%s"
+postprocess(turbine_output)
+""" % (postprocess_module, turbine_output);
 
 string run_model_template = """
 import os
@@ -96,5 +104,7 @@ app (void o) make_dir(string dirname) {
 }
 
 main {
-    run();
+    run() => {
+        python_persist(postprocess_code, "str(1)");
+    }
 }
