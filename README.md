@@ -17,29 +17,34 @@ All caps for each one.
 
 ## Generating Smoking Histories ##
 
-1. Switch LungScreeningModelUSStates to vectorized-SHG-params-code branch
-2. Run `Rscript LungScreeningModelUSStates/Simulation-SHG.R`
+1. Run `Rscript LungScreeningModelUSStates/Simulation-SHG.R`
 
 Results with be in `./sim-data`. Move those to a more permanent location,
 where they can be found by the screening and no screening runs. 
 
 ## Running the No Screening Model ##
 
-1.  Switch LungScreeningModelUSStates to noscrn-X-code-emews where X is `M` for males
-and `FEM` for females.
-2. Edit `data/cfgs/no_screen_50_states.cfg` for male
-3. Run `./perlmutter_run_no_screen.sh <exp_id> ../data/cfgs/no_screen_50_states.cfg`
+1. Edit `data/cfgs/no_screen_50_states.cfg` 
+2. Run `./perlmutter_run_no_screen.sh <exp_id> ../data/cfgs/no_screen_50_states.cfg`
 
 Results will be by year in `instances`. Move the contents of the instances directory
 to a more permanent location where they can be used by the screening model.
 
 ## Running the Screening Model
 
-1. Switch LungScreeningModelUSStates to noscrn-X-code-emews where X is `M` for males
-and `FEM` for females.
-2. Edit `data/cfgs/no_screen_50_states.cfg` for male
-3. Run `./perlmutter_run_no_screen.sh <exp_id> ../data/cfgs/no_screen_50_states.cfg`
+1. Edit `data/cfgs/no_screen_50_states.cfg` for male
+2. Run `./perlmutter_run_no_screen.sh <exp_id> ../data/cfgs/no_screen_50_states.cfg`
 
+Results will be by year in `instances`. Move the contents of the instances directory
+to a more permanent location where they can be used by the model results code.
+
+
+## Computing Model Results
+
+1. Edit `data/cfgs/compute_results_50_states.cfg`
+2. Run `./perlmutter_run_model_results.sh <exp_id> ../data/cfgs/compute_results_50_states.cfg`
+
+Results will be in `results`.
 
 ## Perlmutter Notes:
 
