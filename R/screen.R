@@ -117,12 +117,14 @@ LCSmodel_scrn <- function(s, o, d, k, cessprob, coverage, birthcohort, scrstage,
   # TODO: vectorize
   # define out2, fuy2 (see above) with full size
   # assign the rows for those using i
+
+  numScrn = 9*(scredage-scrstage+1)
+  
   for (i in 1:nrow(input2)){
     #USPSTF
 #    print(i)
 
     id= 10000 * as.numeric(k) + i
-    numScrn = 9*(scredage-scrstage+1)
 #    output2 =  matrix(0,ncol=14,nrow=1)
     scruptakevec<-1:(length(tarscr)+1)
     output2 = screening(c(input2[i,1:8],input2[i,10],list(input2[i,11:16]),list(input2[i,17:117]),list(input2[i,118:218]),list(input2[i,218+scruptakevec])), age, s, d, 1,scrstage, scredage, scrpky, scrqt, numScrn, cessprob,birthcohort,id,coverage)
@@ -143,13 +145,15 @@ create_mod_init <- function(birth, init_f, out_f)  {
 run <- function(birth, state, input_prefix, results_d, sex, uptake_file) {
   instance_d <- paste0(Sys.getenv("TURBINE_OUTPUT"), "/instances/", birth)
 
-  mod_init_ff <- paste0(instance_d, "/mod_init_f.csv")
-  create_mod_init(birth, "USFEM-biradj-init-mod.csv", mod_init_ff)
-  Sys.setenv(MOD_INIT_FF= mod_init_ff)
-
-  mod_init_mf <- paste0(instance_d, "/mod_init_m.csv")
-  create_mod_init(birth, "USM-biradj-init-mod.csv", mod_init_mf)
-  Sys.setenv(MOD_INIT_MF = mod_init_mf)
+  if (sex == "FEM") {
+    mod_init_ff <- paste0(instance_d, "/mod_init_f.csv")
+    create_mod_init(birth, "USFEM-biradj-init-mod.csv", mod_init_ff)
+    Sys.setenv(MOD_INIT_FF=mod_init_ff)
+  } else {
+    mod_init_mf <- paste0(instance_d, "/mod_init_m.csv")
+    create_mod_init(birth, "USM-biradj-init-mod.csv", mod_init_mf)
+    Sys.setenv(MOD_INIT_MF=mod_init_mf)
+  }
 
   ## Cessation probability (0%, 15%)
   for (cess in c(0,15)){
@@ -162,6 +166,10 @@ run <- function(birth, state, input_prefix, results_d, sex, uptake_file) {
                       state=state, sex=sex,
                       input_file_prefix=input_prefix,results_d=results_d, uptake_file=uptake_file))
       stopCluster(cl)
+      # LCSmodel_scrn(k="00", s=1, o=1, d=1, birthcohort=birth, cessprob=cess,
+      #                  coverage=cov, scrstage=50, scredage=80, scrpky=20, scrqt=15, TFyear=2021,
+      #                  state=state, sex=sex,
+      #                  input_file_prefix=input_prefix,results_d=results_d, uptake_file=uptake_file)
     }
   }
 }

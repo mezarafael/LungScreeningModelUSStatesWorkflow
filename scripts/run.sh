@@ -5,6 +5,7 @@ set -eu
 
 source $EMEWS_PROJECT_ROOT/envs/${SITE}_env.sh
 
+export MKL_NUM_THREADS=$NUM_THREADS
 export OMP_NUM_THREADS=$NUM_THREADS
 
 PARAMS=$1

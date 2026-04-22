@@ -115,6 +115,7 @@ swift-t -n $PROCS $MACHINE -p \
     -e ADLB_SERVERS \
     -e TURBINE_MPI_THREAD=1 \
     -e NUM_THREADS \
+    -e R_DIR=$CFG_R_DIR \
     $EMEWS_PROJECT_ROOT/swift/pool.swift $CMD_LINE_ARGS
 
 chmod g+rw $TURBINE_OUTPUT/*.tic

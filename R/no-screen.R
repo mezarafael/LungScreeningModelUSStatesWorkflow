@@ -58,12 +58,11 @@ run <- function(year, state, input_prefix, results_d, sex) {
     Sys.setenv(MOD_INIT_MF = mod_init_mf)
   }
 
-  # cl <- makeCluster(ncores,type="FORK")
-  # clusterMap(cl, LCSmodel_noscrn,k=c(paste0("0",0:9),paste0(10:99)),MoreArgs = list(d=1, birth=year, state=state, input_prefix=input_prefix,
-  #             results_d=results_d, sex=sex))
+  cl <- makeCluster(ncores,type="FORK")
+  clusterMap(cl, LCSmodel_noscrn,k=c(paste0("0",0:9),paste0(10:99)),MoreArgs = list(d=1, birth=year, state=state, input_prefix=input_prefix,
+              results_d=results_d, sex=sex))
   
-  # stopCluster(cl)
-  LCSmodel_noscrn(d=1, k="00", birth=year, state=state, input_prefix=input_prefix, results_d=results_d, sex=sex)
+  stopCluster(cl)
 }
 
 args <- commandArgs(trailingOnly=T)
