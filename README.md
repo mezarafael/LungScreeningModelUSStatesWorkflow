@@ -1,6 +1,5 @@
 # LungScreeningModelUSStates
 
-
 Steps are:
 
 1. Generate Smoking Histories
@@ -17,10 +16,26 @@ All caps for each one.
 
 ## Generating Smoking Histories ##
 
-1. Run `Rscript LungScreeningModelUSStates/Simulation-SHG.R`
+1. Edit `python/stage_shg.py` to set the input directory and the output directory
+2. Run `./perlmutter_run_shg.sh <exp_id> ../data/cfgs/shg_50_states.cfg`
 
-Results with be in `./sim-data`. Move those to a more permanent location,
-where they can be found by the screening and no screening runs. 
+Each row in the upf file should look have this format:
+
+```json
+{"input_data_directory": "/global/cfs/cdirs/m5067/LWG/50_states_model_inputs/SHG/US-AK", 
+ "output_directory": "/global/cfs/cdirs/m5067/gsharing/LWG/50_states/AK/histories",
+ "state": "AK"}
+ ```
+
+One row for each state to run. The `input_data_directory` referenced in the upf should contain these directories
+and files:
+
+```bash
+smoking/cessation.csv
+smoking/cpd.csv
+smoking/initiation.csv
+mortality/ocm-excl-lung-cancer.csv
+```
 
 ## Running the No Screening Model ##
 
@@ -48,8 +63,7 @@ Results will be in `results`.
 
 ## Perlmutter Notes:
 
-
+* SHG input data is here: `/global/cfs/cdirs/m5067/LWG/50_states_model_inputs/SHG/US-<STATE>`
 * Histories are here: `/global/cfs/cdirs/m5067/gsharing/LWG/50_states/<STATE>/histories`
 * No Screen are here: `/global/cfs/cdirs/m5067/gsharing/LWG/50_states/<STATE>/no_scrn_<SEX>`
 * Screen are here: `/global/cfs/cdirs/m5067/gsharing/LWG/50_states/<STATE>/scrn_<SEX>`
-
