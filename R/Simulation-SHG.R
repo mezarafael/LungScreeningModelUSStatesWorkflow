@@ -29,6 +29,7 @@ run <- function(input_data_folder, output_folder) {
   shg$number_of_segments <- 10
   shg$num_threads <- as.integer(Sys.getenv("NUM_THREADS"))
   race<-0 # All races combined
+  shg$cpd_format <- "legacy"
 
   savedir <- paste0(output_folder, "/")
 
@@ -48,6 +49,10 @@ run <- function(input_data_folder, output_folder) {
       MT_SIM <- MT_SIM[, c(5, 6, 7, 1, 2, 3, 4)]
 
       dt.MT.SIM <- as.data.table(MT_SIM)
+      # MT_SIM$cigarettes_per_day <- mapply(function(s, X) {
+      #                     vals <- as.numeric(strsplit(s, ",\\s*")[[1]])
+      #                     paste(as.vector(rbind(X + seq_along(vals) - 1L, vals)), collapse = ";")
+      #                   }, MT_SIM$cigarettes_per_day, MT_SIM$smoking_initiation_age)
  
       result <- dt.MT.SIM[1:N,
                       str_replace_all(

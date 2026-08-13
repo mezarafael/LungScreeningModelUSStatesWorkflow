@@ -44,7 +44,7 @@ LCSmodel_scrn <- function(s, o, d, k, cessprob, coverage, birthcohort, scrstage,
 
   simTime=100
   # input_file_prefix: /global/cfs/cdirs/m5067/gsharing/LWG/50_states/tx/no_scrn_fem
-  input_path <- paste0(input_file_prefix, "/", birthcohort, "/results/")
+  input_path <- input_file_prefix # paste0(input_file_prefix, "/", birthcohort)
   uptake <<- read.csv(uptake_file, header=T)
 
 #  if(k>99){k1=k%%100} else {k1=k}
@@ -143,7 +143,7 @@ create_mod_init <- function(birth, init_f, out_f)  {
 }
 
 run <- function(birth, state, input_prefix, results_d, sex, uptake_file) {
-  instance_d <- paste0(Sys.getenv("TURBINE_OUTPUT"), "/instances/", birth)
+  instance_d <- paste0(Sys.getenv("TURBINE_OUTPUT"), "/instances/", state, "/", birth)
 
   if (sex == "FEM") {
     mod_init_ff <- paste0(instance_d, "/mod_init_f.csv")

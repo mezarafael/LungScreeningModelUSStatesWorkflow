@@ -25,43 +25,16 @@ postprocess(turbine_output)
 """ % (postprocess_module, turbine_output);
 
 string run_model_template = """
-import os
-import subprocess
-import datetime
-import json
+from %s import launch
 
 param_str = '%s'
 r_file = '%s'
-params = json.loads(param_str)
-year = params["year"]
-
-turbine_output = os.environ["TURBINE_OUTPUT"]
-out_txt = os.path.join(turbine_output, "tmp", f"{year}_out.txt")
-err_txt = os.path.join(turbine_output, "tmp", f"{year}_err.txt")
-
-model_sh = f"{os.environ['EMEWS_PROJECT_ROOT']}/scripts/run.sh"
-cmd = ["bash", model_sh, param_str, r_file]
-
-try:
-    start_t = datetime.datetime.now()
-    proc = subprocess.run(cmd, cwd=turbine_output, capture_output=True, text=True)
-    proc.check_returncode()
-    end_t = datetime.datetime.now()
-    print(f"{year} runtime: {(end_t - start_t).total_seconds()}", flush=True)
-
-except subprocess.CalledProcessError as e:
-    print("ERROR: see out and err files", flush=True)
-    with open(out_txt, 'w') as fout:
-        fout.write(e.stdout)
-    with open(err_txt, 'w') as fout:
-        fout.write(e.stderr)
-except OSError as e:
-    print(f"OSError: {e}", flush=True)
+launch(param_str, r_file)
 """;
 
 (string result) run_model(string p) {
     // string results_dir = turbine_output + "/results_" + (i - 1);
-    string code = run_model_template % (p, r_file);
+    string code = run_model_template % (postprocess_module, p, r_file);
     result = python_persist(code, "str(1)");
 }
 

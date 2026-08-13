@@ -61,9 +61,11 @@ inputs_directory: $CFG_INPUTS_DIR
 input_file_prefix: $CFG_INPUT_FILE_PREFIX
 birth_min: $CFG_BIRTH_MIN_YEAR
 birth_max: $CFG_BIRTH_MAX_YEAR
-state: $CFG_STATE
 sex: $CFG_SEX
 upf_file: $UPF_FILE
+states: $CFG_STATES
+output_root: $CFG_OUTPUT_ROOT
+output_infix: $CFG_OUTPUT_INFIX
 EOF
 
 # export PAN_MODEL_CORES=$CFG_PAN_MODEL_CORES

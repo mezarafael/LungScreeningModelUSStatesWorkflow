@@ -46,7 +46,7 @@ create_mod_init <- function(birth, init_f, out_f)  {
 }
 
 run <- function(year, state, input_prefix, results_d, sex) {
-  instance_d <- paste0(Sys.getenv("TURBINE_OUTPUT"), "/instances/", year)
+  instance_d <- paste0(Sys.getenv("TURBINE_OUTPUT"), "/instances/", state, "/", year)
 
   if (sex == "FEM") {
     mod_init_ff <- paste0(instance_d, "/mod_init_f.csv")
@@ -58,7 +58,9 @@ run <- function(year, state, input_prefix, results_d, sex) {
     Sys.setenv(MOD_INIT_MF = mod_init_mf)
   }
 
-  cl <- makeCluster(ncores,type="FORK")
+  # LCSmodel_noscrn(k="00", d=1, birth=year, state=state, input_prefix=input_prefix, results_d=results_d, sex=sex)
+
+  cl <- makeCluster(ncores, type="FORK")
   clusterMap(cl, LCSmodel_noscrn,k=c(paste0("0",0:9),paste0(10:99)),MoreArgs = list(d=1, birth=year, state=state, input_prefix=input_prefix,
               results_d=results_d, sex=sex))
   

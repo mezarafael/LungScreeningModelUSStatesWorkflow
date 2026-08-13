@@ -55,18 +55,20 @@ mkdir -p $TURBINE_OUTPUT/tmp
 cat $CFG_FILE  > $TURBINE_OUTPUT/cfg.cfg
 UPF_FILE=$TURBINE_OUTPUT/upf.txt
 
-UPTAKE_FILE=$TURBINE_OUTPUT/uptake.csv
-cp $CFG_UPTAKE_FILE $UPTAKE_FILE
+# UPTAKE_FILE=$TURBINE_OUTPUT/uptake.csv
+# cp $CFG_UPTAKE_FILE $UPTAKE_FILE
 
 SWEEP_CFG_FILE=$TURBINE_OUTPUT/sweep_cfg.yaml
 cat > $SWEEP_CFG_FILE << EOF
 input_file_prefix: $CFG_INPUT_FILE_PREFIX
 birth_min: $CFG_BIRTH_MIN_YEAR
 birth_max: $CFG_BIRTH_MAX_YEAR
-state: $CFG_STATE
+states: $CFG_STATES
 sex: $CFG_SEX
 upf_file: $UPF_FILE
-uptake_file: $UPTAKE_FILE
+uptake_file: $CFG_UPTAKE_FILE
+output_root: $CFG_OUTPUT_ROOT
+output_infix: $CFG_OUTPUT_INFIX
 EOF
 
 # export PAN_MODEL_CORES=$CFG_PAN_MODEL_CORES

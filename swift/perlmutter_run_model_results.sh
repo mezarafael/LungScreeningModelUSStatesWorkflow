@@ -62,9 +62,10 @@ SWEEP_CFG_FILE=$TURBINE_OUTPUT/sweep_cfg.yaml
 cat > $SWEEP_CFG_FILE << EOF
 no_screen_input_path: $CFG_NO_SCREEN_INPUT_PATH
 screen_input_path: $CFG_SCREEN_INPUT_PATH
+final_results_dir: $CFG_FINAL_RESULTS_DIR
 birth_min: $CFG_BIRTH_MIN_YEAR
 birth_max: $CFG_BIRTH_MAX_YEAR
-state: $CFG_STATE
+states: $CFG_STATES
 sex: $CFG_SEX
 upf_file: $UPF_FILE
 EOF
