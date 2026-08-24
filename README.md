@@ -14,8 +14,8 @@ All caps for each one.
 
 ## Generating Smoking Histories ##
 
-1. Edit `python/stage_shg.py` to set the input directory and the output directory
-2. Run `./perlmutter_run_shg.sh <exp_id> ../data/cfgs/shg_50_states.cfg`
+1. Generate the UPF -- see `scratch/scratch.ipynd`
+2. Run `./X_run_shg.sh <exp_id> ../data/cfgs/X_shg_50_states.cfg`
 
 Each row in the upf file should look have this format:
 
@@ -37,12 +37,12 @@ mortality/ocm-excl-lung-cancer.csv
 
 ## Running the No Screening Model ##
 
-1. Edit `data/cfgs/no_screen_50_states.cfg` 
-2. Run `./perlmutter_run_no_screen.sh <exp_id> ../data/cfgs/no_screen_50_states.cfg`
+1. Edit `data/cfgs/X_no_screen_50_states.cfg` 
+2. Run `./X_run_no_screen.sh <exp_id> ../data/cfgs/X_no_screen_50_states.cfg`
 
-Results will be by state and then year in `instances`. Move the contents of the instances directory
-to a more permanent location where they can be used by the screening model. The state
-list in the cfg file should be in yaml compatible format.
+Results are post processed into CFG_OUTPUT_ROOT by state under CFG_OUTPUT_INFIX by year,
+e.g., `data/LWG/50_states_output/CA/no_scrn_FEM/1925`, The state list in the cfg file 
+should be in yaml compatible format.
 
 ## Running the Screening Model
 
@@ -59,6 +59,25 @@ list in the cfg file should be in yaml compatible format.
 2. Run `./perlmutter_run_model_results.sh <exp_id> ../data/cfgs/compute_results_50_states.cfg`
 
 Results will be in `results`.
+
+## Improv Notes
+
+* SHG input data is here: `/lcrc/project/EMEWS/improv/data/LWG/50_states_input/SHG/US-<STATE>`
+* Uptake data is here: `/lcrc/project/EMEWS/improv/data/LWG/50_states_input/uptake`
+* Histories are here: `/lcrc/project/EMEWS/improv/data/LWG/50_states_output/<STATE>/histories`
+* No Screen are here: `/lcrc/project/EMEWS/improv/data/LWG/50_states_input/<STATE>/no_scrn_<SEX>`
+* Screen are here: `/lcrc/project/EMEWS/improv/data/LWG/50_states_input/<STATE>/scrn_<SEX>`
+
+Runtime Info:
+
+No Screen:
+    CA 3 years
+    Each year ran in ~3 minutes
+    Issues with clusterMap running
+
+Screen:
+    CA 3 year
+
 
 ## Perlmutter Notes:
 
