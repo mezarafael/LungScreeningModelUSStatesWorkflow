@@ -16,7 +16,6 @@ LCSmodel_noscrn <- function(d, k, birth, state, input_prefix, results_d, sex) {
   age<-45
   seed0<-birth*1e6+as.numeric(k)*1e5+1234567
 
-  out1<-NULL
   inp<-as.matrix(read.table(file=paste0(input_prefix,k,".txt",sep=""),header=FALSE,sep=';',fill=TRUE,col.names=1:206)) #
 
   inp<-inp[inp[,6]>age|inp[,6]==-999,]
@@ -27,14 +26,14 @@ LCSmodel_noscrn <- function(d, k, birth, state, input_prefix, results_d, sex) {
   #######################################################################
   #                           No screening arm                          #
   #######################################################################
-  for (i in 1:N){#1:N
-    seed0<-seed0+1  
-    output1<-NULL
-    output1<-lifetable(inp[i,],age,d,seed0)
-    #lifetable return:
-    #sex, LCAge, dthAge_LC, dthAge_OC, dthAge, LCType, LCStage, burden, baseline lc prob, list(PST[1:6]), list(pky),list(curryearsquit)
-    out1<-rbind(out1, as.numeric(unlist(output1[1:12])))
-  }
+  #lifetable return:
+  #sex, LCAge, dthAge_LC, dthAge_OC, dthAge, LCType, LCStage, burden, baseline lc prob, list(PST[1:6]), list(pky),list(curryearsquit)
+  # 217 = 9 scalars + PST[6] + pky[101] + curryearsquit[101]. vapply pins that
+  # width on purpose: screen.R re-slices these columns by fixed offsets, so a
+  # change in the lifetable() return layout must fail loudly here.
+  out1<-t(vapply(1:N,
+                 function(i) as.numeric(unlist(lifetable(inp[i,],age,d,seed0+i)[1:12])),
+                 numeric(217L)))
   write.csv(out1,file=paste0(results_d, "/SQ_NoScr_", sex, "_mod_", state, "_", birth, "_",
                              k,".csv"), row.names = F)
 }
