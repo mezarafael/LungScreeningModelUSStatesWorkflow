@@ -56,7 +56,8 @@ LCSmodel_scrn <- function(s, o, d, k, cessprob, coverage, birthcohort, scrstage,
    N0<-ncol(input2)
    Nrow<-nrow(input2)
 
-   tarscr<-c(0.18,0.22) #Target screening uptake rate
+   tarscr<-as.numeric(uptake[37,2:4])
+   # c(0.18,0.22) #Target screening uptake rate
    input2<-cbind(input2,matrix(0,Nrow,length(tarscr)+1))
 
    flagscr0<-NULL
@@ -158,7 +159,7 @@ run <- function(birth, state, input_prefix, results_d, sex, uptake_file) {
   ## Cessation probability (0%, 15%)
   for (cess in c(0,15)){
   ## Screening coverage current uptake (18%); 10% increase of current uptake (22%); 100% uptake (100)
-    for (cov in c(18,22,100)) { 
+    for (cov in c(18,28,50,100)) { 
       cl <- makeCluster(ncores,type="FORK")
       clusterMap(cl,LCSmodel_scrn,k=c(paste0("0",0:9),paste0(10:99)),
       MoreArgs = list(s=1, o=1, d=1, birthcohort=birth, cessprob=cess,
