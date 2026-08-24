@@ -16,7 +16,7 @@ run <- function(input_data_folder, output_folder) {
   shg$initiation_filename<-"smoking/initiation.csv"  # SHG_initiation_TX_121024.txt"
   shg$cessation_filename<-"smoking/cessation.csv"
   shg$cpd_filename<-"smoking/cpd.csv"
-  shg$lifetable_filename<-"mortality/ocm-excl-lung-cancer.csv"
+  shg$mortality_filename<-"mortality/ocm-excl-lung-cancer.csv"
 
 
   ### Simulation of smoking histories
