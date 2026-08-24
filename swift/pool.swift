@@ -8,8 +8,6 @@ import python;
 import julia;
 import sys;
 
-import EQPy;
-
 string emews_root = getenv("EMEWS_PROJECT_ROOT");
 string turbine_output = getenv("TURBINE_OUTPUT");
 
