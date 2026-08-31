@@ -13,7 +13,8 @@ run <- function(state, birth, sex, no_screen_input_path, screen_input_path, outp
     gentab(no_screen_input_path, birth, fname, state, sex, "Noscreen", 0, 0, output_path) #path1,fname,sex,auxscr,scrn,cessprob,outpath
     # print(Sys.time())
     for (cessprob in c(0, 15)){
-        for (scrn in c(18, 22, 100)) { #,30,50,100
+        # must match the coverage grid screen.R writes and screening.R's tarscrvec
+        for (scrn in c(18, 28, 50, 100)) {
             fname <- paste0(output_path, "/TF", TFyear, "-SQ-Scr", scrn, "-Cess", cessprob, "-", "A", sex)
             gentab(screen_input_path, birth, fname, state, sex, "Screen", scrn, cessprob, output_path)
         }
