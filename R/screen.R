@@ -116,22 +116,22 @@ LCSmodel_scrn <- function(s, o, d, k, cessprob, coverage, birthcohort, scrstage,
   #fuy2: length of array=(ending age of screening-starting age of screening) * 9; first entry: true positive indicator (NA did not screen; 0 screen but negative; 1 screen but false positive; 2 screen and true positive); entries 2-9: CXR, Chest CT, FDG PET or FDG PET/CT, Percutaneous cytology or biopsy, Bronchoscopy, Mediastinoscopy/tomy, thoracoscopy, thoracoscopy (NA did not get that follow-up test, 1 get the f/u test)
 
   # TODO: vectorize
-  # define out2, fuy2 (see above) with full size
-  # assign the rows for those using i
 
   numScrn = 9*(scredage-scrstage+1)
   
-  for (i in 1:nrow(input2)){
+  scruptakevec<-1:(length(tarscr)+1)
+  outputs = lapply(1:nrow(input2), function(i) {
     #USPSTF
-#    print(i)
-
     id= 10000 * as.numeric(k) + i
-#    output2 =  matrix(0,ncol=14,nrow=1)
-    scruptakevec<-1:(length(tarscr)+1)
-    output2 = screening(c(input2[i,1:8],input2[i,10],list(input2[i,11:16]),list(input2[i,17:117]),list(input2[i,118:218]),list(input2[i,218+scruptakevec])), age, s, d, 1,scrstage, scredage, scrpky, scrqt, numScrn, cessprob,birthcohort,id,coverage)
-    out2 = rbind(out2, as.numeric(c(input2[i,1], output2[1:15],output2[(16+numScrn):(16+numScrn+length(2014:2050)*2-1)])))
-    fuy2 = rbind(fuy2, output2[16:(16+numScrn-1)])
- }
+    screening(c(input2[i,1:8],input2[i,10],list(input2[i,11:16]),list(input2[i,17:117]),list(input2[i,118:218]),list(input2[i,218+scruptakevec])), age, s, d, 1,scrstage, scredage, scrpky, scrqt, numScrn, cessprob,birthcohort,id,coverage)
+  })
+
+  # append in one shot rather than rbind-ing a row at a time (that is quadratic).
+  # The leading zero row of out2/fuy2 is kept so the output shape is unchanged.
+  out2 = rbind(out2, t(vapply(1:nrow(input2), function(i)
+    as.numeric(c(input2[i,1], outputs[[i]][1:15],outputs[[i]][(16+numScrn):(16+numScrn+length(2014:2050)*2-1)])),
+    numeric(ncol(out2)))))
+  fuy2 = rbind(fuy2, t(vapply(outputs, function(o) o[16:(16+numScrn-1)], numeric(ncol(fuy2)))))
 
   write.csv(out2, paste0(results_d, "/", fsex,birthcohort,"-out_Scr",coverage,"_Cess",cessprob,"_",k,".csv"),row.names = F)
   write.csv(fuy2, paste0(results_d, "/", fsex,birthcohort,"-fuy_Scr",coverage,"_Cess",cessprob,"_",k,".csv"),row.names = F)
