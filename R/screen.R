@@ -46,6 +46,11 @@ LCSmodel_scrn <- function(s, o, d, k, cessprob, coverage, birthcohort, scrstage,
   # input_file_prefix: /global/cfs/cdirs/m5067/gsharing/LWG/50_states/tx/no_scrn_fem
   input_path <- input_file_prefix # paste0(input_file_prefix, "/", birthcohort)
   uptake <<- read.csv(uptake_file, header=T)
+  # Rescaled uptake ramp per coverage tier, indexed by screening.R's n1 over
+  # tarscrvec = c(18,28,50,100). Hoisted here because it depends only on the
+  # coverage arm, not on the individual -- screening.R used to rebuild it per person.
+  utrate_by_target <<- lapply(seq_len(4), function(n1)
+    cbind(uptake[,1], round(uptake[,n1+1]/uptake[nrow(uptake),n1+1], 3)))
 
 #  if(k>99){k1=k%%100} else {k1=k}
   
@@ -75,8 +80,13 @@ LCSmodel_scrn <- function(s, o, d, k, cessprob, coverage, birthcohort, scrstage,
    }
 
    N0<-N0+1
-   input2[,N0]<-1 # Target uptake rate 100%  
-  
+   input2[,N0]<-1 # Target uptake rate 100%
+
+   # All-numeric, so drop the data.frame wrapper: the per-person loop below takes
+   # six row slices each, and [.data.frame dominated the stage's runtime.
+   input2 <- as.matrix(input2)
+   stopifnot(is.numeric(input2))
+
   #######################################################################
   #                           Overdiagnosis                             #
   #######################################################################
