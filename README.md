@@ -72,8 +72,8 @@ Runtime Info:
 
 No Screen:
     CA 3 years
-    Each year ran in ~3 minutes
-    Issues with clusterMap running
+    Each year ran in ~4 minutes
+    
 
 Screen:
     CA 3 year
