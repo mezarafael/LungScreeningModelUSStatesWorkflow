@@ -46,37 +46,46 @@ should be in yaml compatible format.
 
 ## Running the Screening Model
 
-1. Edit `data/cfgs/no_screen_50_states.cfg` for male
-2. Run `./perlmutter_run_no_screen.sh <exp_id> ../data/cfgs/no_screen_50_states.cfg`
+1. Edit `data/cfgs/no_screen_states.cfg`
+2. Run `./X_run_screen.sh <exp_id> ../data/cfgs/screen_50_states.cfg`
 
-Results will be by year in `instances`. Move the contents of the instances directory
-to a more permanent location where they can be used by the model results code. The state
-list in the cfg file should be in yaml compatible format.
+Results are post processed into CFG_OUTPUT_ROOT by state under CFG_OUTPUT_INFIX by year,
+e.g., `data/LWG/50_states_output/CA/scrn_FEM/1925`, The state list in the cfg file 
+should be in yaml compatible format.
+
 
 ## Computing Model Results
 
 1. Edit `data/cfgs/compute_results_50_states.cfg`
 2. Run `./perlmutter_run_model_results.sh <exp_id> ../data/cfgs/compute_results_50_states.cfg`
 
-Results will be in `results`.
+Results are aggregated over all the years via the staging post-process code and written to the directory
+specified by `CFG_FINAL_RESULTS_DIR/STATE/results_SEX`. 
 
 ## Improv Notes
 
 * SHG input data is here: `/lcrc/project/EMEWS/improv/data/LWG/50_states_input/SHG/US-<STATE>`
 * Uptake data is here: `/lcrc/project/EMEWS/improv/data/LWG/50_states_input/uptake`
 * Histories are here: `/lcrc/project/EMEWS/improv/data/LWG/50_states_output/<STATE>/histories`
-* No Screen are here: `/lcrc/project/EMEWS/improv/data/LWG/50_states_input/<STATE>/no_scrn_<SEX>`
-* Screen are here: `/lcrc/project/EMEWS/improv/data/LWG/50_states_input/<STATE>/scrn_<SEX>`
+* No Screen are here: `/lcrc/project/EMEWS/improv/data/LWG/50_states_output/<STATE>/no_scrn_<SEX>`
+* Screen are here: `/lcrc/project/EMEWS/improv/data/LWG/50_states_output/<STATE>/scrn_<SEX>`
 
 Runtime Info:
 
 No Screen:
-    CA 3 years
-    Each year ran in ~4 minutes
-    
+    CA 1925 runtime: 238.896564
+    CA 1925 concat and clean: 7.541034
 
 Screen:
-    CA 3 year
+    KY 1996 runtime: 225.604364
+    KY 1996 concat and clean: 43.281881
+
+Model Results:
+    KY 1925 no_screen split runtime: 74.851557
+    KY 1925 screen split runtime: 139.170377
+    KY 1925 runtime: 193.133799
+    post_process runtime: 60.700071 (may be a bit longer with more states)
+
 
 
 ## Perlmutter Notes:
