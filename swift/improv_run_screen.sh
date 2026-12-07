@@ -108,8 +108,10 @@ LLP=$RLIB:$OPENMPI:$READLINE_LIB:$GETTEXT_LIB:$MKL1:$MKL2:$MKL3
 # See https://www.mail-archive.com/devel@lists.open-mpi.org/msg21434.html
 export LD_PRELOAD="${OPENMPI}/libmpi.so"
 
-export TURBINE_LAUNCH_OPTIONS="--"
+# export TURBINE_LAUNCH_OPTIONS="--"
 
+export TURBINE_LAUNCH_OPTIONS="--bind-to none"
+export TURBINE_DIRECTIVE="#PBS -l place=free"
 
 # echo's anything following this standard out
 # set -x

@@ -42,7 +42,7 @@ export ADLB_SERVERS=1
 
 EQPY=$EMEWS_PROJECT_ROOT/ext/EQ-Py
 
-export NUM_THREADS=2 # $(( 128 / PPN ))
+export NUM_THREADS=1 # $(( 128 / PPN ))
 echo "NUM THREADS: $NUM_THREADS"
 
 # if R cannot be found, then these will need to be
