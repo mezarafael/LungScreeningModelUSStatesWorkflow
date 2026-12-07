@@ -3,7 +3,6 @@ import yaml
 import os
 import json
 import glob
-import yaml
 import numpy as np
 import pandas as pd
 import subprocess
@@ -20,8 +19,8 @@ def update_state_year(text: str, state: str, year: int):
     return tx
 
 
-def split_input(path: str):
-    fs = glob.glob(f"{path}/*.parquet")
+def split_input(path: str, pattern: str = "*.parquet"):
+    fs = glob.glob(f"{path}/{pattern}")
     for f in fs:
         split_parquet(f)
 
@@ -49,16 +48,23 @@ def launch(param_str: str, r_file: str):
     try:
         start_t = datetime.datetime.now()
         split_input(no_screen_input_path)
-        split_input(screen_input_path)
+        end_t = datetime.datetime.now()
+        print(f"{state} {year} no_screen split runtime: {(end_t - start_t).total_seconds()}", flush=True)
+        start_t = end_t
+        # The screening directory holds 16 parquets per (state, year) -- 8 "-out_"
+        # and 8 "-fuy_". gentab() reads only the "-out_" ones.
+        split_input(screen_input_path, "*-out_*.parquet")
+        end_t = datetime.datetime.now()
+        print(f"{state} {year} screen split runtime: {(end_t - start_t).total_seconds()}", flush=True)
 
+        start_t = end_t
         proc = subprocess.run(cmd, cwd=turbine_output, capture_output=True, text=True)
         proc.check_returncode()
+        end_t = datetime.datetime.now()
+        print(f"{state} {year} runtime: {(end_t - start_t).total_seconds()}", flush=True)
 
         delete_expanded_input(no_screen_input_path)
         delete_expanded_input(screen_input_path)
-
-        end_t = datetime.datetime.now()
-        print(f"{state} {year} runtime: {(end_t - start_t).total_seconds()}", flush=True)
 
     except subprocess.CalledProcessError as e:
         print("ERROR: see out and err files", flush=True)
@@ -82,7 +88,7 @@ def run(params_f):
     birth_max = params["birth_max"]
     states = params["states"]
     sex = params["sex"]
-    
+
     sweep_params = []
 
     for state in states:
@@ -92,8 +98,8 @@ def run(params_f):
             results_d = os.path.join(turbine_output, "results", state)
             os.makedirs(results_d, exist_ok=True)
             p = {"output_path": results_d, "year": y,
-                "state": state, "sex": sex, "no_screen_input_path": state_no_screen_input_path,
-                "screen_input_path": state_screen_input_path}
+                 "state": state, "sex": sex, "no_screen_input_path": state_no_screen_input_path,
+                 "screen_input_path": state_screen_input_path}
             sweep_params.append(f'{json.dumps(p)}\n')
 
     if not os.path.exists(params["upf_file"]):
@@ -116,7 +122,7 @@ def process_state(args: Tuple[str, List[int], set[str], set[str], str, str, str]
                 m = np.loadtxt(fpath, delimiter=",", skiprows=1)
                 os.unlink(fpath)
                 ms.append(m)
-        
+
             full_m = sum(ms)
             np.savetxt(f"{full_results_dir}/{pattern.replace('-yyyy', '')}", full_m, delimiter=",")
 
@@ -137,6 +143,7 @@ def process_state(args: Tuple[str, List[int], set[str], set[str], str, str, str]
 
 
 def postprocess(turbine_output: str):
+    start_t = datetime.datetime.now()
     params_f = f"{turbine_output}/sweep_cfg.yaml"
 
     with open(params_f) as fin:
@@ -170,6 +177,9 @@ def postprocess(turbine_output: str):
     with mp.Pool(nproc) as pool:
         for state, status in pool.imap_unordered(process_state, tasks):
             print(f"{state}: {status}", flush=True)
+
+    end_t = datetime.datetime.now()
+    print(f"post_process runtime: {(end_t - start_t).total_seconds()}", flush=True)
 
 
 if __name__ == "__main__":

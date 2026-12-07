@@ -53,6 +53,9 @@ def launch(param_str: str, r_file: str):
         groups = find_groups(path)
         output_root = params["output_root"]
         concat_and_clean(groups, os.path.join(output_root, state, output_infix, str(year)))
+        start_t = end_t
+        end_t = datetime.datetime.now()
+        print(f"{state} {year} concat and clean: {(end_t - start_t).total_seconds()}", flush=True)
         input_d = os.path.join(turbine_output, "instances", f"{state}", f"{year}", "input")
         # delete the split input files for this year and state
         shutil.rmtree(input_d)

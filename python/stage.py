@@ -2,7 +2,7 @@ import os
 from typing import Dict, List, Tuple
 import glob
 import pandas as pd
-
+import multiprocessing
 
 def split_parquet(parquet_path: str):
     df = pd.read_parquet(parquet_path)
@@ -29,20 +29,29 @@ def find_groups(path: str) -> Dict[str, List[Tuple[str, int]]]:
     return groups
 
 
+def read_csv(args):
+    fname, kk = args
+    df = pd.read_csv(fname).copy()
+    df["kk"] = kk
+    return df
+
+
 def concat_and_clean(groups: Dict[str, List[Tuple[str, int]]], output_dir: str) -> None:
     os.makedirs(output_dir, exist_ok=True)
-    for prefix, items in groups.items():
-        out_path = os.path.join(output_dir, f"{prefix}.parquet")
-        if not os.path.exists(out_path):
-            dfs = []
-            for f, kk in items:
-                df = pd.read_csv(f).copy()
-                df["kk"] = kk
-                dfs.append(df)
-            full = pd.concat(dfs, ignore_index=True)
-
+    with multiprocessing.Pool(processes=40) as pool:
+        for prefix, items in groups.items():
             out_path = os.path.join(output_dir, f"{prefix}.parquet")
-            full.to_parquet(out_path)
+            if not os.path.exists(out_path):
+                # dfs = []
+                # for f, kk in items:
+                #     df = pd.read_csv(f).copy()
+                #     df["kk"] = kk
+                #     dfs.append(df)
+                # full = pd.concat(dfs, ignore_index=True)
+                dfs = pool.map(read_csv, items)
+                full = pd.concat(dfs, ignore_index=True)
+                out_path = os.path.join(output_dir, f"{prefix}.parquet")
+                full.to_parquet(out_path)
 
-            for f, _ in items:
-                os.remove(f)
+                for f, _ in items:
+                    os.remove(f)

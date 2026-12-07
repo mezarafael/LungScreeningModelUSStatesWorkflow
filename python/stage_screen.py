@@ -17,6 +17,7 @@ def update_state_year(text: str, state: str, year: int):
 
 def split_input(path: str):
     fs = glob.glob(f"{path}/*.parquet")
+    # print(f"splitting input {fs}", flush=True)
     if len(fs) == 1:
         split_parquet(fs[0])
     elif len(fs) > 1:
@@ -87,6 +88,9 @@ def launch(param_str: str, r_file: str):
         output_root = params["output_root"]
         output_infix = params["output_infix"]
         concat_and_clean(groups, os.path.join(output_root, state, output_infix, str(year)))
+        start_t = end_t
+        end_t = datetime.datetime.now()
+        print(f"{state} {year} concat and clean: {(end_t - start_t).total_seconds()}", flush=True)
         # delete the expanded parquet input
         delete_expanded_input(input_file_prefix)
 
